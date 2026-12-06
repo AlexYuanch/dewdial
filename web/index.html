@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#193b35">
+  <title>DewDial · 环境监测</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <div class="brand"><img src="/icon.svg" width="32" height="32" alt="">DewDial</div>
+      <span id="connection" class="connection" role="status">正在连接</span>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div>
+        <h1>环境监测</h1>
+        <p id="device">等待设备元数据</p>
+      </div>
+      <p class="sequence"><span>最新样本</span> <b id="sequence">—</b></p>
+    </div>
+
+    <div class="charts">
+      <section class="chart temperature" aria-labelledby="temperature-title">
+        <h2 id="temperature-title"><span class="key"></span>温度</h2>
+        <div class="reading"><strong id="temp">—</strong><span>°C</span></div>
+        <svg id="temperature" viewBox="0 0 480 100" role="img" aria-label="温度随采样序号的变化"></svg>
+      </section>
+      <section class="chart humidity" aria-labelledby="humidity-title">
+        <h2 id="humidity-title"><span class="key"></span>相对湿度</h2>
+        <div class="reading"><strong id="rh">—</strong><span>%RH</span></div>
+        <svg id="humidity" viewBox="0 0 480 100" role="img" aria-label="相对湿度随采样序号的变化"></svg>
+      </section>
+    </div>
+    <div class="chart-caption"><span id="cadence">等待采样</span><span>横轴为采样序号</span></div>
+
+    <div class="lower">
+      <section class="control" aria-labelledby="control-title">
+        <h2 id="control-title">设备开关</h2>
+        <div class="control-row">
+          <strong id="switch" class="switch-state">等待设备</strong>
+          <div class="buttons" role="group" aria-label="开关指令">
+            <button type="button" id="open" disabled>打开</button>
+            <button type="button" id="close" disabled>关闭</button>
+          </div>
+        </div>
+        <p id="receipt" role="status">等待控制回执</p>
+      </section>
+      <section class="event-panel" aria-labelledby="events-title">
+        <h2 id="events-title">最近设备事件</h2>
+        <ul id="history"><li class="empty">暂无开关事件</li></ul>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
