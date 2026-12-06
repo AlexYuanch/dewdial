@@ -2,7 +2,9 @@
 
 DewDial 是一个本地温湿度监测项目。Python 模拟设备或 HarmonyOS 手表应用每 2 秒产生一组读数。浏览器显示最近 24 个样本，也能发送开关指令。设备执行后，控制台会显示带有相同请求编号的回执。
 
-![DewDial 网页控制台实跑界面，包含温度、相对湿度和开关回执](docs/images/dashboard.png)
+打开 [DewDial 在线交互展示](https://alexyuanch.github.io/dewdial/)，可切换表盘、拖动曲线回看模拟样本，并逐步查看开关指令、设备回执和下一次采样。在线演示在浏览器内生成数据。
+
+[![DewDial 在线展示首页，可切换露珠表盘并查看采样曲线](docs/images/home-preview.webp)](https://alexyuanch.github.io/dewdial/)
 
 ## 运行网页演示
 
@@ -15,7 +17,9 @@ python3 dewdial.py
 打开 [本地控制台](http://127.0.0.1:18765/)。出现读数后点击 **打开**，记下“设备已确认”旁的编号。在“最近设备事件”里可以找到同一编号，点击 **关闭** 可以核对反向操作。按 `Ctrl+C` 结束运行。
 
 <details>
-<summary>查看手机宽度下的控制台与回执</summary>
+<summary>查看本地控制台在桌面和手机上的实跑截图</summary>
+
+![DewDial 网页控制台实跑界面，包含温度、相对湿度和开关回执](docs/images/dashboard.png)
 
 <img src="docs/images/mobile.png" width="290" alt="手机宽度下的实时曲线、关闭回执及设备事件">
 

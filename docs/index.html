@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101e17">
+  <meta name="description" content="DewDial 交互式环境监测台。在浏览器中查看温湿度曲线，操作模拟设备并追踪开关回执。">
+  <title>DewDial · 交互式环境监测台</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="preload" href="./images/dew-leaf.webp" as="image" type="image/webp">
+  <link rel="preload" href="./type/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./site.css">
+  <script src="./site.js" type="module"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#signals">跳到实时曲线</a>
+  <header class="site-nav">
+    <div class="shell nav-inner">
+      <a class="wordmark" href="#top" aria-label="DewDial 首页"><img src="./mark.svg" alt="" width="33" height="33"><span>DewDial</span></a>
+      <nav aria-label="主页导航">
+        <a class="nav-section" href="#signals">实时曲线</a>
+        <a class="nav-section" href="#control">设备控制</a>
+        <a class="source-link" href="https://github.com/AlexYuanch/dewdial">GitHub <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+    <div class="scroll-meter" aria-hidden="true"></div>
+  </header>
+
+  <main>
+    <section class="hero" id="overview" aria-labelledby="hero-title">
+      <div class="hero-photo" aria-hidden="true"></div>
+      <div class="hero-shade" aria-hidden="true"></div>
+      <div class="shell hero-inner">
+        <div class="hero-copy">
+          <div class="live-label entrance"><i class="live-dot" aria-hidden="true"></i><span id="hero-status">浏览器模拟采样</span></div>
+          <h1 id="hero-title" class="entrance"><span>Dew</span><em>Dial</em></h1>
+          <p class="hero-subtitle entrance">交互式环境监测台</p>
+          <p class="hero-description entrance">每 2 秒采集一组温湿度。切换通道查看变化，或拨动开关，追踪设备返回的确认消息。</p>
+          <div class="hero-actions entrance">
+            <a class="primary-action" href="#signals">查看实时曲线 <span aria-hidden="true">↓</span></a>
+            <a class="text-action" href="#control">体验设备开关 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+
+        <div class="optical-stage">
+          <button type="button" id="lens" class="lens" aria-label="切换表盘通道" title="切换温度或湿度通道">
+            <span class="lens-ticks" aria-hidden="true"></span>
+            <span class="lens-sweep" aria-hidden="true"></span>
+            <span class="lens-needle" aria-hidden="true"></span>
+            <span class="lens-cross" aria-hidden="true"></span>
+            <span class="lens-wave" aria-hidden="true"></span>
+          </button>
+          <div class="dial-panel">
+            <div class="dial-tabs" role="group" aria-label="首屏表盘通道">
+              <button type="button" data-channel="temp" aria-pressed="true">温度</button>
+              <button type="button" data-channel="rh" aria-pressed="false">湿度</button>
+            </div>
+            <div class="dial-digits"><output id="dial-value" aria-live="off">—</output><span id="dial-unit">°C</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="status-strip">
+      <dl class="shell strip-inner">
+        <div><dt>模拟设备</dt><dd>room1-env01</dd></div>
+        <div><dt>采样周期</dt><dd>2 <small>s</small></dd></div>
+        <div><dt>最新样本</dt><dd id="sample-id">—</dd></div>
+        <div><dt>设备开关</dt><dd class="state-text"><i class="device-dot"></i><span id="strip-switch">已关闭</span></dd></div>
+      </dl>
+    </div>
+    <noscript><p class="shell nojs">请启用 JavaScript 体验模拟采样与设备控制。也可以从页尾打开项目源码，在本机运行。</p></noscript>
+
+    <section class="light-section" id="signals" aria-labelledby="signals-title">
+      <div class="shell">
+        <div class="section-head enter">
+          <div><h2 id="signals-title">实时采样曲线</h2><p>选择通道，拖动曲线或滑块查看最近 24 个模拟样本。</p></div>
+          <button type="button" id="pause" class="outline-button" aria-pressed="false"><span class="play-symbol" aria-hidden="true"></span><span id="pause-label">暂停采样</span></button>
+        </div>
+        <div class="scope enter">
+          <div class="channels" role="group" aria-label="曲线通道">
+            <button class="channel" type="button" data-channel="temp" aria-pressed="true">
+              <span class="channel-label"><i></i>温度</span>
+              <span class="channel-reading"><strong id="card-temp">—</strong><small>°C</small></span>
+            </button>
+            <button class="channel" type="button" data-channel="rh" aria-pressed="false">
+              <span class="channel-label"><i></i>相对湿度</span>
+              <span class="channel-reading"><strong id="card-rh">—</strong><small>%RH</small></span>
+            </button>
+          </div>
+          <div class="plot-box">
+            <div class="plot-meta"><strong id="plot-label">温度 · °C</strong><span id="view-mode">跟随最新样本</span></div>
+            <div id="plot-surface"><canvas id="plot" role="img" aria-label="所选通道最近 24 个样本的时间曲线，数值也显示在通道面板"></canvas></div>
+            <div class="scrub-controls">
+              <label for="scrubber">回看样本</label>
+              <input id="scrubber" type="range" step="1" min="0" max="23" value="23">
+              <button id="follow" type="button" disabled>回到最新</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="control-section" id="control" aria-labelledby="control-title">
+      <div class="shell">
+        <div class="section-head enter">
+          <div><h2 id="control-title">开关与回执</h2><p>拨动开关，跟踪一次指令往返。点选消息节点可以查看对应报文。</p></div>
+        </div>
+        <div class="control-grid enter">
+          <div class="device-panel">
+            <div class="device-top"><span class="device-chip" aria-hidden="true"></span><span>room1-env01</span></div>
+            <span id="device-state" class="device-reading">设备已关闭</span>
+            <button id="device-switch" class="device-switch" type="button" role="switch" aria-label="模拟设备开关" aria-checked="false"><span class="switch-handle"></span></button>
+            <p id="control-status" role="status">等待开关指令</p>
+            <button id="resume-flow" type="button" hidden>恢复采样</button>
+          </div>
+          <div class="trace-panel">
+            <div class="trace-steps" role="group" aria-label="本次指令的三条消息">
+              <button type="button" data-step="command" aria-pressed="false" disabled><i class="step-dot"></i><span class="transit" aria-hidden="true"><i></i></span><strong>指令下发</strong><code>command</code></button>
+              <button type="button" data-step="event" aria-pressed="false" disabled><i class="step-dot"></i><span class="transit" aria-hidden="true"><i></i></span><strong>设备回执</strong><code>event</code></button>
+              <button type="button" data-step="telemetry" aria-pressed="false" disabled><i class="step-dot"></i><strong>采样回报</strong><code>telemetry</code></button>
+            </div>
+            <div class="packet">
+              <div class="packet-head"><span id="packet-title">消息报文</span><span class="packet-type">JSON</span></div>
+              <pre id="packet-data" tabindex="0" aria-label="选中消息的 JSON 内容">拨动设备开关后，这里会显示对应消息。</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="local-section" aria-labelledby="local-title">
+      <div class="shell local-inner enter">
+        <div><h2 id="local-title">在本机运行</h2><p>克隆项目后，在仓库根目录运行。Python 3.9+ 即可启动本地平台。</p></div>
+        <div class="local-actions">
+          <div class="command-line"><code id="run-command">python3 dewdial.py</code><button type="button" id="copy-command" aria-label="复制启动命令">复制</button></div>
+          <a href="https://github.com/AlexYuanch/dewdial#接入-harmonyos-手表">HarmonyOS 手表接入说明 <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><div class="shell footer-inner"><a class="footer-brand" href="#top">DewDial <span aria-hidden="true">↑</span></a><button type="button" id="motion" aria-pressed="false">减少动画</button></div></footer>
+</body>
+</html>
