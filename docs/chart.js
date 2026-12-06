@@ -1,6 +1,6 @@
 export const channels = {
-  temp: { label: "温度", unit: "°C", field: "temperature_c", min: 22, max: 26, color: "#a34c2c" },
-  rh: { label: "相对湿度", unit: "%RH", field: "humidity_pct", min: 46, max: 56, color: "#23705a" },
+  temp: { label: "Temperature", zhLabel: "温度", unit: "°C", field: "temperature_c", min: 22, max: 26, color: "#a34c2c" },
+  rh: { label: "Relative humidity", zhLabel: "相对湿度", unit: "%RH", field: "humidity_pct", min: 46, max: 56, color: "#23705a" },
 };
 
 export class TrendPlot {

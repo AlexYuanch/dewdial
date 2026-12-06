@@ -1,4 +1,6 @@
-import { channels, TrendPlot } from "./chart.js";
+import { channels, TrendPlot } from "./chart.js?v=2";
+
+import { applyLanguage, rememberLanguage, tr } from "./language.js";
 
 const el = (id) => document.getElementById(id);
 const PERIOD = 2000;
@@ -20,6 +22,8 @@ let displayedChannel;
 let trace;
 let packetKey = "command";
 let trackPacket = true;
+let lastWatchAck;
+let copyState = "idle";
 
 const reducedMotion = () => motionQuery.matches || manualReduce;
 const sampleId = (seq) => "#" + String(seq).padStart(4, "0");
@@ -38,6 +42,30 @@ function makeSample(time) {
   };
 }
 
+function channelLabel() {
+  const {label, zhLabel} = channels[channel];
+  return tr(label, zhLabel);
+}
+
+function renderWatchReading(point) {
+  const config = channels[channel];
+  const index = point.seq - samples[0].seq;
+  const coord = (s, i) => [
+    2 + 140 * i / (samples.length - 1),
+    22 - 20 * (s[config.field] - config.min) / (config.max - config.min),
+  ];
+  const points = samples.map(coord);
+  el("watch-points").setAttribute("points", points.map(p => p.join(",")).join(" "));
+  el("watch-point").setAttribute("cx", points[index][0]);
+  el("watch-point").setAttribute("cy", points[index][1]);
+  el("watch-value").textContent = point[config.field].toFixed(1);
+  el("watch-unit").textContent = config.unit;
+  el("watch-metric").textContent = channelLabel();
+  const mode = selected !== null ? tr("History", "回看") : sampling ? tr("Live", "实时") : tr("Paused", "暂停");
+  el("watch-seq").textContent = mode + " · " + sampleId(point.seq);
+  el("watch-channel").setAttribute("aria-label", tr("Change watch channel", "切换手表通道") + " · " + channelLabel() + " " + point[config.field] + " " + config.unit);
+}
+
 function renderDial() {
   const config = channels[channel];
   const latest = samples[samples.length - 1];
@@ -46,7 +74,7 @@ function renderDial() {
   const from = Number.parseFloat(field.textContent);
   cancelAnimationFrame(dialAnimation);
   el("dial-unit").textContent = config.unit;
-  el("lens").setAttribute("aria-label", "当前" + config.label + "表盘，点击切换通道");
+  el("lens").setAttribute("aria-label", tr("Change dial channel", "切换表盘通道") + " · " + channelLabel());
   const ratio = (target - config.min) / (config.max - config.min);
   el("lens").style.setProperty("--angle", (-135 + 270 * ratio) + "deg");
   if (displayedChannel !== channel || !Number.isFinite(from) || reducedMotion() || document.hidden) {
@@ -72,13 +100,14 @@ function renderPlot(previousFirst = null) {
   const point = samples[index];
   el("card-temp").textContent = point.temperature_c.toFixed(1);
   el("card-rh").textContent = point.humidity_pct.toFixed(1);
-  el("plot-label").textContent = channels[channel].label + " · " + channels[channel].unit;
-  el("view-mode").textContent = selected === null ? "跟随最新样本" : sampleId(point.seq) + " · " + prettyTime(point.ts);
+  renderWatchReading(point);
+  el("plot-label").textContent = channelLabel() + " · " + channels[channel].unit;
+  el("view-mode").textContent = selected === null ? tr("Following latest", "跟随最新样本") : sampleId(point.seq) + " · " + prettyTime(point.ts);
   el("follow").disabled = selected === null;
   const slider = el("scrubber");
   slider.max = String(samples.length - 1);
   slider.value = String(index);
-  slider.setAttribute("aria-valuetext", sampleId(point.seq) + "，温度 " + point.temperature_c + " 摄氏度，相对湿度 " + point.humidity_pct + "%");
+  slider.setAttribute("aria-valuetext", sampleId(point.seq) + tr(", temperature ", "，温度 ") + point.temperature_c + tr(" °C, humidity ", " °C，相对湿度 ") + point.humidity_pct + "%");
   plot.update(samples, channel, selected, previousFirst);
 }
 
@@ -120,28 +149,50 @@ function scheduleSamples() {
 
 function setSampling(on) {
   sampling = on;
-  document.body.classList.toggle("is-paused", !on);
-  el("pause").setAttribute("aria-pressed", String(!on));
-  el("pause-label").textContent = on ? "暂停采样" : "继续采样";
-  el("hero-status").textContent = on ? "浏览器模拟采样" : "模拟采样已暂停";
+  renderSampling();
+  renderPlot();
   scheduleSamples();
   renderTrace();
+}
+
+function renderSampling() {
+  const on = sampling;
+  document.body.classList.toggle("is-paused", !on);
+  el("pause").setAttribute("aria-pressed", String(!on));
+  el("pause-label").textContent = on ? tr("Pause sampling", "暂停采样") : tr("Resume sampling", "继续采样");
+  el("hero-status").textContent = on ? tr("Browser simulation · Live", "浏览器模拟采样") : tr("Simulation paused", "模拟采样已暂停");
 }
 
 function renderTrace() {
   const waiting = Boolean(trace && !trace.event);
   document.body.classList.toggle("device-on", deviceOn);
-  el("device-switch").disabled = waiting;
-  el("device-switch").setAttribute("aria-checked", String(deviceOn));
-  el("device-state").textContent = deviceOn ? "设备已打开" : "设备已关闭";
-  el("strip-switch").textContent = deviceOn ? "已打开" : "已关闭";
-  let status = "等待开关指令";
+  for (const toggle of [el("device-switch"), el("watch-switch")]) {
+    toggle.disabled = waiting;
+    toggle.setAttribute("aria-checked", String(deviceOn));
+  }
+  el("device-state").textContent = deviceOn ? tr("Device on", "设备已打开") : tr("Device off", "设备已关闭");
+  el("strip-switch").textContent = deviceOn ? tr("On", "已打开") : tr("Off", "已关闭");
+  let status = tr("Waiting for a command", "等待开关指令");
   if (trace) {
-    if (waiting) status = "指令已发出，等待回执";
-    else if (trace.telemetry) status = "已通过采样 " + sampleId(trace.telemetry.payload.seq) + " 核对设备状态";
-    else status = sampling ? "设备已确认，等待下一次采样" : "设备已确认，恢复采样后可核对状态";
+    if (waiting) status = tr("Command sent, awaiting reply", "指令已发出，等待回执");
+    else if (trace.telemetry) status = tr("Confirmed by sample ", "设备状态已通过采样核对 · ") + sampleId(trace.telemetry.payload.seq);
+    else status = sampling ? tr("Device replied, awaiting next sample", "设备已确认，等待下一次采样") : tr("Device replied. Resume sampling to verify.", "设备已确认，恢复采样后可核对状态");
   }
   el("control-status").textContent = status;
+  el("watch-switch-label").textContent = el("strip-switch").textContent;
+  el("watch-feedback").textContent = status;
+  el("watch-request").hidden = !trace;
+  el("watch-request").textContent = trace ? trace.id : "";
+  el("watch-receipt").dataset.phase = !trace ? "idle" : waiting ? "sent" : trace.telemetry ? "verified" : "ack";
+  if (trace?.event && lastWatchAck !== trace.id) {
+    lastWatchAck = trace.id;
+    if (!reducedMotion()) {
+      el("watch-flash").animate([
+        {opacity: 0, transform: "scale(.89)"}, {opacity: .95, offset: .22},
+        {opacity: 0, transform: "scale(1.05)"},
+      ], {duration: 930, easing: "ease-out"});
+    }
+  }
   el("resume-flow").hidden = !(trace && trace.event && !trace.telemetry && !sampling);
   for (const button of document.querySelectorAll("[data-step]")) {
     const key = button.dataset.step;
@@ -185,7 +236,7 @@ function applyMotion() {
   const reduced = reducedMotion();
   document.documentElement.classList.toggle("reduce-motion", reduced);
   el("motion").setAttribute("aria-pressed", String(reduced));
-  el("motion").textContent = motionQuery.matches ? "已按系统减少动画" : manualReduce ? "恢复动画" : "减少动画";
+  el("motion").textContent = motionQuery.matches ? tr("System motion setting active", "已按系统减少动画") : manualReduce ? tr("Restore motion", "恢复动画") : tr("Reduce motion", "减少动画");
   el("motion").disabled = motionQuery.matches;
   if (reduced) {
     el("overview").style.removeProperty("--pan-x");
@@ -209,6 +260,8 @@ el("scrubber").addEventListener("input", (event) => inspect(Number(event.target.
 el("follow").addEventListener("click", () => inspect(samples.length - 1));
 el("pause").addEventListener("click", () => setSampling(!sampling));
 el("resume-flow").addEventListener("click", () => setSampling(true));
+el("watch-channel").addEventListener("click", () => setChannel(channel === "temp" ? "rh" : "temp"));
+el("watch-switch").addEventListener("click", sendCommand);
 el("device-switch").addEventListener("click", sendCommand);
 for (const button of document.querySelectorAll("[data-step]")) {
   button.addEventListener("click", () => {
@@ -221,22 +274,41 @@ el("motion").addEventListener("click", () => { manualReduce = !manualReduce; app
 motionQuery.addEventListener("change", applyMotion);
 document.addEventListener("visibilitychange", scheduleSamples);
 
+function renderCopy() {
+  const labels = { idle: tr("Copy", "复制"), copied: tr("Copied", "已复制"), selected: tr("Selected", "已选中") };
+  el("copy-command").textContent = labels[copyState];
+}
+
+function renderLanguage() {
+  renderSampling();
+  applyMotion();
+  renderTrace();
+  renderCopy();
+}
+
+for (const button of document.querySelectorAll("[data-lang]")) {
+  button.addEventListener("click", () => {
+    rememberLanguage(button.dataset.lang);
+    renderLanguage();
+  });
+}
+
 let copiedTimer;
 el("copy-command").addEventListener("click", async () => {
-  const button = el("copy-command");
   try {
     await navigator.clipboard.writeText(el("run-command").textContent);
-    button.textContent = "已复制";
+    copyState = "copied";
   } catch {
     const range = document.createRange();
     range.selectNodeContents(el("run-command"));
     const selection = window.getSelection();
     selection.removeAllRanges();
     selection.addRange(range);
-    button.textContent = "已选中";
+    copyState = "selected";
   }
+  renderCopy();
   clearTimeout(copiedTimer);
-  copiedTimer = setTimeout(() => { button.textContent = "复制"; }, 1800);
+  copiedTimer = setTimeout(() => { copyState = "idle"; renderCopy(); }, 1800);
 });
 
 const hero = el("overview");
@@ -295,8 +367,8 @@ window.addEventListener("scroll", () => {
 const start = Date.now() - (WINDOW - 1) * PERIOD;
 for (let i = 0; i < WINDOW; i++) samples.push(makeSample(start + i * PERIOD));
 el("sample-id").textContent = sampleId(sequence);
+applyLanguage();
 setChannel("temp");
-applyMotion();
-renderTrace();
+renderLanguage();
 scheduleSamples();
 showProgress();

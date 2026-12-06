@@ -1,27 +1,31 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101e17">
-  <meta name="description" content="DewDial 交互式环境监测台。在浏览器中查看温湿度曲线，操作模拟设备并追踪开关回执。">
-  <title>DewDial · 交互式环境监测台</title>
+  <meta name="description" content="Explore temperature and humidity readings, operate a simulated HarmonyOS watch and trace its switch acknowledgements." data-zh-content="DewDial 交互式环境监测台。在浏览器中查看温湿度曲线，操作模拟设备并追踪开关回执。">
+  <title data-zh="DewDial · 交互式环境监测台">DewDial · Interactive environment monitor</title>
   <link rel="icon" href="./mark.svg" type="image/svg+xml">
   <link rel="preload" href="./images/dew-leaf.webp" as="image" type="image/webp">
   <link rel="preload" href="./type/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./site.css">
-  <script src="./site.js" type="module"></script>
+  <link rel="stylesheet" href="./site.css?v=2">
+  <script src="./site.js?v=2" type="module"></script>
 </head>
 <body id="top">
-  <a class="skip" href="#signals">跳到实时曲线</a>
+  <a class="skip" href="#signals" data-zh="跳到实时曲线">Skip to live charts</a>
   <header class="site-nav">
     <div class="shell nav-inner">
-      <a class="wordmark" href="#top" aria-label="DewDial 首页"><img src="./mark.svg" alt="" width="33" height="33"><span>DewDial</span></a>
-      <nav aria-label="主页导航">
-        <a class="nav-section" href="#signals">实时曲线</a>
-        <a class="nav-section" href="#control">设备控制</a>
+      <a class="wordmark" href="#top" aria-label="DewDial home" data-zh-aria-label="DewDial 首页"><img src="./mark.svg" alt="" width="33" height="33"><span>DewDial</span></a>
+      <nav aria-label="Main navigation" data-zh-aria-label="主页导航">
+        <a class="nav-section" href="#signals" data-zh="实时曲线">Live charts</a>
+        <a class="nav-section" href="#control" data-zh="设备控制">Controls</a>
         <a class="source-link" href="https://github.com/AlexYuanch/dewdial">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
+      <div class="language-picker" role="group" aria-label="Language / 语言">
+        <button type="button" lang="en" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" lang="zh-CN" data-lang="zh-CN" aria-pressed="false">中文</button>
+      </div>
     </div>
     <div class="scroll-meter" aria-hidden="true"></div>
   </header>
@@ -32,18 +36,18 @@
       <div class="hero-shade" aria-hidden="true"></div>
       <div class="shell hero-inner">
         <div class="hero-copy">
-          <div class="live-label entrance"><i class="live-dot" aria-hidden="true"></i><span id="hero-status">浏览器模拟采样</span></div>
+          <div class="live-label entrance"><i class="live-dot" aria-hidden="true"></i><span id="hero-status" data-zh="浏览器模拟采样">Browser simulation · Live</span></div>
           <h1 id="hero-title" class="entrance"><span>Dew</span><em>Dial</em></h1>
-          <p class="hero-subtitle entrance">交互式环境监测台</p>
-          <p class="hero-description entrance">每 2 秒采集一组温湿度。切换通道查看变化，或拨动开关，追踪设备返回的确认消息。</p>
+          <p class="hero-subtitle entrance" data-zh="交互式环境监测台">Interactive environment monitor</p>
+          <p class="hero-description entrance" data-zh="每 2 秒采集一组温湿度。切换通道查看变化，或拨动开关，追踪设备返回的确认消息。">Sample temperature and humidity every two seconds. Explore the readings or flip the watch switch and follow its reply.</p>
           <div class="hero-actions entrance">
-            <a class="primary-action" href="#signals">查看实时曲线 <span aria-hidden="true">↓</span></a>
-            <a class="text-action" href="#control">体验设备开关 <span aria-hidden="true">↗</span></a>
+            <a class="primary-action" href="#signals"><span data-zh="查看实时曲线">Explore the charts</span> <span aria-hidden="true">↓</span></a>
+            <a class="text-action" href="#watch"><span data-zh="体验手表预览">Try the watch</span> <span aria-hidden="true">↗</span></a>
           </div>
         </div>
 
         <div class="optical-stage">
-          <button type="button" id="lens" class="lens" aria-label="切换表盘通道" title="切换温度或湿度通道">
+          <button type="button" id="lens" class="lens" aria-label="Change dial channel" title="Switch between temperature and humidity" data-zh-aria-label="切换表盘通道" data-zh-title="切换温度或湿度通道">
             <span class="lens-ticks" aria-hidden="true"></span>
             <span class="lens-sweep" aria-hidden="true"></span>
             <span class="lens-needle" aria-hidden="true"></span>
@@ -51,9 +55,9 @@
             <span class="lens-wave" aria-hidden="true"></span>
           </button>
           <div class="dial-panel">
-            <div class="dial-tabs" role="group" aria-label="首屏表盘通道">
-              <button type="button" data-channel="temp" aria-pressed="true">温度</button>
-              <button type="button" data-channel="rh" aria-pressed="false">湿度</button>
+            <div class="dial-tabs" role="group" aria-label="Dial channels" data-zh-aria-label="首屏表盘通道">
+              <button type="button" data-channel="temp" aria-pressed="true" data-zh="温度">Temperature</button>
+              <button type="button" data-channel="rh" aria-pressed="false" data-zh="湿度">Humidity</button>
             </div>
             <div class="dial-digits"><output id="dial-value" aria-live="off">—</output><span id="dial-unit">°C</span></div>
           </div>
@@ -63,40 +67,66 @@
 
     <div class="status-strip">
       <dl class="shell strip-inner">
-        <div><dt>模拟设备</dt><dd>room1-env01</dd></div>
-        <div><dt>采样周期</dt><dd>2 <small>s</small></dd></div>
-        <div><dt>最新样本</dt><dd id="sample-id">—</dd></div>
-        <div><dt>设备开关</dt><dd class="state-text"><i class="device-dot"></i><span id="strip-switch">已关闭</span></dd></div>
+        <div><dt data-zh="模拟设备">Simulated device</dt><dd>room1-env01</dd></div>
+        <div><dt data-zh="采样周期">Interval</dt><dd>2 <small>s</small></dd></div>
+        <div><dt data-zh="最新样本">Latest sample</dt><dd id="sample-id">—</dd></div>
+        <div><dt data-zh="设备开关">Device switch</dt><dd class="state-text"><i class="device-dot"></i><span id="strip-switch" data-zh="已关闭">Off</span></dd></div>
       </dl>
     </div>
-    <noscript><p class="shell nojs">请启用 JavaScript 体验模拟采样与设备控制。也可以从页尾打开项目源码，在本机运行。</p></noscript>
+    <noscript><p class="shell nojs" data-zh="请启用 JavaScript 体验模拟采样与设备控制。也可以从页尾打开项目源码，在本机运行。">Enable JavaScript for the simulation, or open the project source to run it locally.</p></noscript>
 
     <section class="light-section" id="signals" aria-labelledby="signals-title">
       <div class="shell">
         <div class="section-head enter">
-          <div><h2 id="signals-title">实时采样曲线</h2><p>选择通道，拖动曲线或滑块查看最近 24 个模拟样本。</p></div>
-          <button type="button" id="pause" class="outline-button" aria-pressed="false"><span class="play-symbol" aria-hidden="true"></span><span id="pause-label">暂停采样</span></button>
+          <div><h2 id="signals-title" data-zh="实时采样曲线">Live readings</h2><p data-zh="选择通道，拖动曲线或滑块查看最近 24 个模拟样本。">Choose a channel. Drag across the chart to inspect the same sample on the watch.</p></div>
+          <button type="button" id="pause" class="outline-button" aria-pressed="false"><span class="play-symbol" aria-hidden="true"></span><span id="pause-label" data-zh="暂停采样">Pause sampling</span></button>
         </div>
+        <div class="studio">
+          <section class="watch-panel enter" id="watch" aria-labelledby="watch-title">
+            <h3 id="watch-title" data-zh="鸿蒙手表预览">HarmonyOS watch preview</h3>
+            <p class="watch-guide" data-zh="轻点读数切换通道，拨动表内开关查看回执。">Tap the reading to change channels. Flip the switch to see the device reply.</p>
+            <div class="watch-stage">
+              <div class="watch-strap" aria-hidden="true"></div>
+              <div class="watch-case">
+                <div id="watch-flash" aria-hidden="true"></div>
+                <div class="watch-face">
+                  <span class="watch-sequence" id="watch-seq">—</span>
+                  <button type="button" id="watch-channel" aria-label="Change watch channel" data-zh-aria-label="切换手表通道">
+                    <span id="watch-metric" data-zh="温度">Temperature</span>
+                    <span class="watch-number"><b id="watch-value">—</b><small id="watch-unit">°C</small></span>
+                  </button>
+                  <svg class="watch-line" viewBox="0 0 144 24" aria-hidden="true"><polyline id="watch-points" fill="none"></polyline><circle id="watch-point" r="2.5"></circle></svg>
+                  <button id="watch-switch" type="button" role="switch" aria-checked="false" aria-label="Watch device switch" data-zh-aria-label="手表设备开关"><i aria-hidden="true"></i><span id="watch-switch-label" data-zh="已关闭">Off</span></button>
+                </div>
+              </div>
+            </div>
+            <div class="watch-receipt" id="watch-receipt" data-phase="idle">
+              <span class="receipt-indicator" aria-hidden="true"></span>
+              <div><strong id="watch-feedback" role="status" data-zh="等待开关指令">Waiting for a command</strong><code id="watch-request" hidden></code></div>
+              <a href="#control" aria-label="View message details" title="View message details" data-zh-aria-label="查看完整报文" data-zh-title="查看完整报文">↗</a>
+            </div>
+          </section>
         <div class="scope enter">
-          <div class="channels" role="group" aria-label="曲线通道">
+          <div class="channels" role="group" aria-label="Chart channels" data-zh-aria-label="曲线通道">
             <button class="channel" type="button" data-channel="temp" aria-pressed="true">
-              <span class="channel-label"><i></i>温度</span>
+              <span class="channel-label"><i></i><span data-zh="温度">Temperature</span></span>
               <span class="channel-reading"><strong id="card-temp">—</strong><small>°C</small></span>
             </button>
             <button class="channel" type="button" data-channel="rh" aria-pressed="false">
-              <span class="channel-label"><i></i>相对湿度</span>
+              <span class="channel-label"><i></i><span data-zh="相对湿度">Relative humidity</span></span>
               <span class="channel-reading"><strong id="card-rh">—</strong><small>%RH</small></span>
             </button>
           </div>
           <div class="plot-box">
-            <div class="plot-meta"><strong id="plot-label">温度 · °C</strong><span id="view-mode">跟随最新样本</span></div>
-            <div id="plot-surface"><canvas id="plot" role="img" aria-label="所选通道最近 24 个样本的时间曲线，数值也显示在通道面板"></canvas></div>
+            <div class="plot-meta"><strong id="plot-label" data-zh="温度 · °C">Temperature · °C</strong><span id="view-mode" data-zh="跟随最新样本">Following latest</span></div>
+            <div id="plot-surface"><canvas id="plot" role="img" aria-label="Last 24 readings for the selected channel. Values are also shown beside the chart." data-zh-aria-label="所选通道最近 24 个样本的时间曲线，数值也显示在通道面板"></canvas></div>
             <div class="scrub-controls">
-              <label for="scrubber">回看样本</label>
+              <label for="scrubber" data-zh="回看样本">Sample history</label>
               <input id="scrubber" type="range" step="1" min="0" max="23" value="23">
-              <button id="follow" type="button" disabled>回到最新</button>
+              <button id="follow" type="button" disabled data-zh="回到最新">Back to live</button>
             </div>
           </div>
+        </div>
         </div>
       </div>
     </section>
@@ -104,25 +134,25 @@
     <section class="control-section" id="control" aria-labelledby="control-title">
       <div class="shell">
         <div class="section-head enter">
-          <div><h2 id="control-title">开关与回执</h2><p>拨动开关，跟踪一次指令往返。点选消息节点可以查看对应报文。</p></div>
+          <div><h2 id="control-title" data-zh="开关与回执">Switch and acknowledgement</h2><p data-zh="拨动开关，跟踪一次指令往返。点选消息节点可以查看对应报文。">Flip either switch to send a command. Select a step to inspect its message.</p></div>
         </div>
         <div class="control-grid enter">
           <div class="device-panel">
             <div class="device-top"><span class="device-chip" aria-hidden="true"></span><span>room1-env01</span></div>
-            <span id="device-state" class="device-reading">设备已关闭</span>
-            <button id="device-switch" class="device-switch" type="button" role="switch" aria-label="模拟设备开关" aria-checked="false"><span class="switch-handle"></span></button>
-            <p id="control-status" role="status">等待开关指令</p>
-            <button id="resume-flow" type="button" hidden>恢复采样</button>
+            <span id="device-state" class="device-reading" data-zh="设备已关闭">Device off</span>
+            <button id="device-switch" class="device-switch" type="button" role="switch" aria-label="Simulated device switch" aria-checked="false" data-zh-aria-label="模拟设备开关"><span class="switch-handle"></span></button>
+            <p id="control-status" role="status" data-zh="等待开关指令">Waiting for a command</p>
+            <button id="resume-flow" type="button" hidden data-zh="恢复采样">Resume sampling</button>
           </div>
           <div class="trace-panel">
-            <div class="trace-steps" role="group" aria-label="本次指令的三条消息">
-              <button type="button" data-step="command" aria-pressed="false" disabled><i class="step-dot"></i><span class="transit" aria-hidden="true"><i></i></span><strong>指令下发</strong><code>command</code></button>
-              <button type="button" data-step="event" aria-pressed="false" disabled><i class="step-dot"></i><span class="transit" aria-hidden="true"><i></i></span><strong>设备回执</strong><code>event</code></button>
-              <button type="button" data-step="telemetry" aria-pressed="false" disabled><i class="step-dot"></i><strong>采样回报</strong><code>telemetry</code></button>
+            <div class="trace-steps" role="group" aria-label="Messages for this command" data-zh-aria-label="本次指令的三条消息">
+              <button type="button" data-step="command" aria-pressed="false" disabled><i class="step-dot"></i><span class="transit" aria-hidden="true"><i></i></span><strong data-zh="指令下发">Command sent</strong><code>command</code></button>
+              <button type="button" data-step="event" aria-pressed="false" disabled><i class="step-dot"></i><span class="transit" aria-hidden="true"><i></i></span><strong data-zh="设备回执">Device reply</strong><code>event</code></button>
+              <button type="button" data-step="telemetry" aria-pressed="false" disabled><i class="step-dot"></i><strong data-zh="采样回报">Next sample</strong><code>telemetry</code></button>
             </div>
             <div class="packet">
-              <div class="packet-head"><span id="packet-title">消息报文</span><span class="packet-type">JSON</span></div>
-              <pre id="packet-data" tabindex="0" aria-label="选中消息的 JSON 内容">拨动设备开关后，这里会显示对应消息。</pre>
+              <div class="packet-head"><span id="packet-title" data-zh="消息报文">Message</span><span class="packet-type">JSON</span></div>
+              <pre id="packet-data" tabindex="0" aria-label="Selected message as JSON" data-zh-aria-label="选中消息的 JSON 内容" data-zh="拨动设备开关后，这里会显示对应消息。">Flip the switch to inspect its message.</pre>
             </div>
           </div>
         </div>
@@ -130,14 +160,14 @@
     </section>
     <section class="local-section" aria-labelledby="local-title">
       <div class="shell local-inner enter">
-        <div><h2 id="local-title">在本机运行</h2><p>克隆项目后，在仓库根目录运行。Python 3.9+ 即可启动本地平台。</p></div>
+        <div><h2 id="local-title" data-zh="在本机运行">Run locally</h2><p data-zh="克隆项目后，在仓库根目录运行。Python 3.9+ 即可启动本地平台。">Clone the repository and run this command from its root with Python 3.9 or later.</p></div>
         <div class="local-actions">
-          <div class="command-line"><code id="run-command">python3 dewdial.py</code><button type="button" id="copy-command" aria-label="复制启动命令">复制</button></div>
-          <a href="https://github.com/AlexYuanch/dewdial#接入-harmonyos-手表">HarmonyOS 手表接入说明 <span aria-hidden="true">↗</span></a>
+          <div class="command-line"><code id="run-command">python3 dewdial.py</code><button type="button" id="copy-command" aria-label="Copy startup command" data-zh-aria-label="复制启动命令" data-zh="复制">Copy</button></div>
+          <a href="https://github.com/AlexYuanch/dewdial#%E6%8E%A5%E5%85%A5-harmonyos-%E6%89%8B%E8%A1%A8"><span data-zh="HarmonyOS 手表接入说明">Connect a HarmonyOS watch</span> <span aria-hidden="true">↗</span></a>
         </div>
       </div>
     </section>
   </main>
-  <footer><div class="shell footer-inner"><a class="footer-brand" href="#top">DewDial <span aria-hidden="true">↑</span></a><button type="button" id="motion" aria-pressed="false">减少动画</button></div></footer>
+  <footer><div class="shell footer-inner"><a class="footer-brand" href="#top">DewDial <span aria-hidden="true">↑</span></a><button type="button" id="motion" aria-pressed="false" data-zh="减少动画">Reduce motion</button></div></footer>
 </body>
 </html>

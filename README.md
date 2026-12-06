@@ -2,9 +2,9 @@
 
 DewDial 是一个本地温湿度监测项目。Python 模拟设备或 HarmonyOS 手表应用每 2 秒产生一组读数。浏览器显示最近 24 个样本，也能发送开关指令。设备执行后，控制台会显示带有相同请求编号的回执。
 
-打开 [DewDial 在线交互展示](https://alexyuanch.github.io/dewdial/)，可切换表盘、拖动曲线回看模拟样本，并逐步查看开关指令、设备回执和下一次采样。在线演示在浏览器内生成数据。
+打开 [DewDial 在线交互展示](https://alexyuanch.github.io/dewdial/)。页面默认英文，可在页首切换中文。浏览器中的 [HarmonyOS 手表预览](https://alexyuanch.github.io/dewdial/#watch) 与曲线共用最近 24 个模拟样本。轻点表盘读数可切换通道，拨动表内开关可查看同一请求编号的回执动画。
 
-[![DewDial 在线展示首页，可切换露珠表盘并查看采样曲线](docs/images/home-preview.webp)](https://alexyuanch.github.io/dewdial/)
+[![DewDial 英文首页中的鸿蒙手表预览、同步曲线与开关回执](docs/images/home-preview.webp)](https://alexyuanch.github.io/dewdial/)
 
 ## 运行网页演示
 
